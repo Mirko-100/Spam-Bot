@@ -13,14 +13,14 @@ Mala Python skripta koja kolegi šalje šaljive HTML mailove kao podsjetnik koli
 ## Kako radi
 
 ```
-email/emails/DugEmail.tsx  --npm run build-->  Spam/mail_template.html
-                                                       |
-                                  Spam/dug.py (puni {{placeholdere}}, dodaje GIF)
-                                                       |
-                                              Gmail SMTP  -->  primatelj
+email-template/emails/DugEmail.tsx  --npm run build-->  spam_bot/templates/mail_template.html
+                                                                  |
+                                       spam_bot (puni {{placeholdere}}, dodaje GIF)
+                                                                  |
+                                                         Gmail SMTP  -->  primatelj
 ```
 
-Predložak se jednom izgradi u HTML s mjestima poput `{{RUCKOVI}}` i `{{KAVE}}`, a Python ih pri slanju popuni. Izgrađeni `Spam/mail_template.html` je u repozitoriju, pa Node treba samo kad mijenjaš dizajn.
+Predložak se jednom izgradi u HTML s mjestima poput `{{RUCKOVI}}` i `{{KAVE}}`, a Python ih pri slanju popuni. Izgrađeni `spam_bot/templates/mail_template.html` je u repozitoriju, pa Node treba samo kad mijenjaš dizajn.
 
 ## Preduvjeti
 
@@ -46,16 +46,16 @@ Predložak se jednom izgradi u HTML s mjestima poput `{{RUCKOVI}}` i `{{KAVE}}`,
    | `SPAM_PRIMATELJI` | Jedna ili više adresa, odvojene zarezom |
    | `SPAM_IME` | (neobavezno) ime pošiljatelja koje primatelj vidi |
 
-2. Isprobaj bez slanja. Mail se sprema u `Spam/dry_run.eml`, otvori ga dvoklikom u Mail aplikaciji:
+2. Isprobaj bez slanja. Mail se sprema u `out/dry_run.eml`, otvori ga dvoklikom u Mail aplikaciji:
 
    ```bash
-   python3 Spam/dug.py --dry-run
+   python3 -m spam_bot --dry-run
    ```
 
 3. Pošalji pravi mail:
 
    ```bash
-   python3 Spam/dug.py
+   python3 -m spam_bot
    ```
 
    Skripta ispisuje `Mail poslan: pošiljatelj -> primatelji`.
@@ -66,36 +66,40 @@ Predložak se jednom izgradi u HTML s mjestima poput `{{RUCKOVI}}` i `{{KAVE}}`,
 ## Izmjena dizajna maila
 
 ```bash
-cd email
+cd email-template
 npm install
 npm run dev     # pregled u pregledniku, port 3001 (ili sljedeći slobodan)
-npm run build   # ponovno generira Spam/mail_template.html
+npm run build   # ponovno generira spam_bot/templates/mail_template.html
 ```
 
-- Dizajn je u `email/emails/DugEmail.tsx`, a boje i fontovi u `email/theme.ts`.
-- Nakon svake izmjene pokreni `npm run build`, inače `dug.py` šalje stari predložak.
-- Slike u pregledu poslužuju se iz `email/emails/static/`.
+- Dizajn je u `email-template/emails/DugEmail.tsx`, a boje i fontovi u `email-template/theme.ts`.
+- Nakon svake izmjene pokreni `npm run build`, inače se šalje stari predložak.
+- Slike u pregledu poslužuju se iz `email-template/emails/static/`.
 
 ## Prilagodba
 
-U `Spam/dug.py` možeš promijeniti:
+Što možeš promijeniti:
 
-- `POCETAK`, `RUCKOVA_OSNOVA`, `KAVA_OSNOVA`: datum početka i početne brojke
-- `ODJELI` i `PORUKE`: popisi iz kojih se nasumično bira potpis i završna poruka
-- `GIF`: putanja do slike. Koristi se smanjena kopija `Assets/emi_mail.gif` (240px, oko 430 KB) da mail ostane lagan
+- `spam_bot/config.py`: `POCETAK`, `RUCKOVA_OSNOVA` i `KAVA_OSNOVA` (datum početka i početne brojke) te `GIF`, putanja do slike
+- `spam_bot/content.py`: `PREDMET`, `ODJELI` i `PORUKE`, popisi iz kojih se nasumično bira potpis i završna poruka
+- Slika: koristi se smanjena kopija `assets/emi_mail.gif` (240px, oko 430 KB) da mail ostane lagan
 
 ## Struktura projekta
 
 ```
-Assets/             GIF-ovi (emi.gif original, emi_mail.gif smanjena kopija)
-Spam/
-  dug.py            računanje, slaganje i slanje maila
-  mail_template.html  generirani predložak (ne uređuj ručno)
-email/
-  emails/DugEmail.tsx  React Email komponenta
-  theme.ts          Tailwind tema (boje, fontovi)
-  build.tsx         renderira komponentu u HTML predložak
-.env.example        primjer postavki
+spam_bot/             Python paket (pokreće se s python3 -m spam_bot)
+  config.py           putanje, postavke iz .env, parametri duga
+  debt.py             računanje stanja duga
+  content.py          predmet, poruke, tekstualna i HTML verzija
+  mailer.py           slaganje MIME poruke i slanje preko SMTP-a
+  cli.py              naredbeni redak (--dry-run)
+  templates/          generirani HTML predložak (ne uređuj ručno)
+email-template/       React Email projekt (dizajn maila)
+  emails/DugEmail.tsx komponenta
+  theme.ts            Tailwind tema (boje, fontovi)
+  build.tsx           renderira komponentu u HTML predložak
+assets/               GIF-ovi (emi.gif original, emi_mail.gif smanjena kopija)
+.env.example          primjer postavki
 ```
 
 ## Mail završava u spamu?
