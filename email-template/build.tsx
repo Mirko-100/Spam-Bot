@@ -17,6 +17,6 @@ const html = await render(
   { pretty: true },
 );
 
-const out = fileURLToPath(new URL("../Spam/mail_template.html", import.meta.url));
+const out = fileURLToPath(new URL("../spam_bot/templates/mail_template.html", import.meta.url));
 await writeFile(out, html, "utf-8");
 console.log(`Predložak spremljen: ${out}`);

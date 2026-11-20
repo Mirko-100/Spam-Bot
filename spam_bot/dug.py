@@ -9,8 +9,8 @@ from html import escape
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
-PREDLOZAK = BASE / "mail_template.html"
-GIF = BASE.parent / "Assets" / "emi_mail.gif"  # smanjena kopija (original: emi.gif)
+PREDLOZAK = BASE / "templates" / "mail_template.html"
+GIF = BASE.parent / "assets" / "emi_mail.gif"  # smanjena kopija (original: emi.gif)
 
 POCETAK = date(2026, 11, 19)
 RUCKOVA_OSNOVA = 6
@@ -127,7 +127,8 @@ def posalji_mail(dry_run=False):
     )
 
     if dry_run:
-        izlaz = BASE / "dry_run.eml"
+        izlaz = BASE.parent / "out" / "dry_run.eml"
+        izlaz.parent.mkdir(exist_ok=True)
         izlaz.write_bytes(bytes(poruka))
         print(f"Dry run: mail spremljen u {izlaz} (ništa nije poslano).")
         return

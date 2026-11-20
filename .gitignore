@@ -1,4 +1,4 @@
 node_modules/
 __pycache__/
-Spam/dry_run.eml
+out/
 .env
